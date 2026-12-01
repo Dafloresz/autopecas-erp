@@ -9,7 +9,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -68,6 +70,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ErrorResponse> handleBadCredentialsException(BadCredentialsException e) {
         ErrorResponse errorResponse = createErrorResponse(HttpStatus.UNAUTHORIZED,
                 "Bad Credentials");
+        return ResponseEntity.status(errorResponse.getStatus()).body(errorResponse);
+    }
+
+    @ExceptionHandler(value = {AccessDeniedException.class})
+    public ResponseEntity<ErrorResponse> handleAccessDeniedException (AccessDeniedException e){
+        ErrorResponse errorResponse = createErrorResponse(HttpStatus.FORBIDDEN, e.getMessage());
+
+        return ResponseEntity.status(errorResponse.getStatus()).body(errorResponse);
+    }
+
+    @ExceptionHandler(value = {DisabledException.class})
+    public ResponseEntity<ErrorResponse> handleDisabledException(DisabledException e){
+        ErrorResponse errorResponse = createErrorResponse(HttpStatus.UNAUTHORIZED,
+                "Bad credentials");
+
         return ResponseEntity.status(errorResponse.getStatus()).body(errorResponse);
     }
 

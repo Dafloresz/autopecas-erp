@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ClientServiceImpl implements ClientService {
@@ -121,23 +122,31 @@ public class ClientServiceImpl implements ClientService {
     }
 
     @Override
-    public void deleteById(Long id) {
-        if (id == null) {
-            throw new IllegalArgumentException("Client id must not be null");
-        }
+    public void activate(Long id) {
+        var client = clientRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Client not found"));
 
-        if (clientRepository.existsById(id)) {
-            clientRepository.deleteById(id);
-
-        } else {
-            throw new ResourceNotFoundException("Client with id " + id + " not found");
-        }
-
+        client.setActive(true);
+        clientRepository.save(client);
     }
 
     @Override
-    public List<Client> findAll() {
-        return clientRepository.findAll();
+    public void deactivate(Long id) {
+        var client = clientRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Client not found"));
+
+        client.setActive(false);
+        clientRepository.save(client);
+    }
+
+    @Override
+    public Client findByEmail(String email) {
+        if (email == null) {
+            throw new IllegalArgumentException("Client email must not be null");
+        }
+
+        return clientRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Client with email " + email + " not found"));
     }
 
     @Override
