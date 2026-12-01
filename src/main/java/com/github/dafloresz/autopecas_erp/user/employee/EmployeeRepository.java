@@ -14,7 +14,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     @Query(
             """
             SELECT em FROM Employee em
-            WHERE (:name IS NULL OR LOWER (em.name) LIKE LOWER (CONCAT('%', :name, '%')))
+            WHERE (:name IS NULL OR LOWER(em.name) LIKE LOWER(CONCAT('%', CAST(:name AS string), '%')))
             AND (:sector IS NULL OR em.sector = :sector)
             """)
     List<Employee> searchByNameOrSector(@Param("name") String name, @Param("sector") Sector sector);
